@@ -1,0 +1,89 @@
+---
+import { getImage, Image } from 'astro:assets';
+import riou from '../assets/images/riou-detoure.webp';
+import riouMobile from '../assets/images/riou-detoure-mobile.webp';
+import BookingBar from './BookingBar.astro';
+import { link } from '../lib/paths';
+
+// Téléphone : cadrage serré sur l'île de Riou, pour ne pas charger une mer hors écran
+const MOBILE = '(max-width: 47.99rem)';
+const WIDE_SIZES = 'max(100vw, 165vh)';
+const WIDE_WIDTHS = [1000, 1500, 2000, 2400];
+const mobile = { src: riouMobile, widths: [600, 780, 960], quality: 42 };
+const [mobileAvif, mobileWebp, wideAvif] = await Promise.all([
+  getImage({ ...mobile, format: 'avif' }),
+  getImage({ ...mobile, format: 'webp' }),
+  getImage({ src: riou, widths: WIDE_WIDTHS, format: 'avif', quality: 58 }),
+]);
+---
+
+<!-- Ciel et soleil en CSS ; mer, îles et garrigue = photo détourée sur l'horizon, devant le mot -->
+<section class="hero" data-progress="leave">
+  <div class="hero__dusk" aria-hidden="true"></div>
+  <div class="hero__sun" aria-hidden="true"></div>
+  <p class="hero__word" aria-hidden="true">
+    {[...'Massilia'].map((letter, index) => <span style={`--i: ${index}`}>{letter}</span>)}
+  </p>
+  <svg class="hero__gulls" viewBox="0 0 220 90" aria-hidden="true">
+    <path d="M10 40 q14 -16 26 0 q12 -16 26 0" /><path d="M96 18 q10 -12 19 0 q9 -12 19 0" /><path d="M150 62 q8 -9 15 0 q7 -9 15 0" />
+  </svg>
+  <picture>
+    <source media={MOBILE} type="image/avif" srcset={mobileAvif.srcSet.attribute} sizes="66vh" />
+    <source media={MOBILE} type="image/webp" srcset={mobileWebp.srcSet.attribute} sizes="66vh" />
+    <source type="image/avif" srcset={wideAvif.srcSet.attribute} sizes={WIDE_SIZES} />
+    <Image class="hero__land" src={riou} alt="L’archipel de Riou vu depuis la garrigue des Calanques de Marseille" widths={WIDE_WIDTHS} sizes={WIDE_SIZES} loading="eager" fetchpriority="high" quality={62} />
+  </picture>
+  <div class="hero__shade" aria-hidden="true"></div>
+  <div class="container hero__content">
+    <h1>Une maison à la Pointe&nbsp;Rouge, entre les palmiers et la mer</h1>
+    <a class="btn hero__cta" href={link('/reserver')}>Choisir mes dates</a>
+    <div class="hero__bar"><BookingBar /></div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    --land: 60svh;
+    /* Ligne d'horizon : 2,08 % de la largeur affichée de la photo sous son bord haut */
+    --horizon: calc(40svh + 0.0208 * max(100vw, 164.8svh));
+    position: relative; height: 100svh; min-height: 38rem; overflow: clip;
+    background: linear-gradient(var(--color-sky-top), var(--color-sky) 48%);
+  }
+  .hero > *:not(picture), .hero__land { position: absolute; }
+  .hero__dusk { inset: 0; background: linear-gradient(#2b2f6b, #e0693a 48%); opacity: calc(var(--p, 0) * 1.3); }
+  .hero__sun { left: 57%; top: calc(var(--horizon) - min(24vw, 32svh)); width: min(27vw, 37svh); aspect-ratio: 1; border-radius: 50%; background: var(--color-sun); translate: 0 calc(var(--p, 0) * 42svh); }
+  .hero__word { left: 0; right: 0; top: var(--horizon); height: 0; margin: 0; display: flex; justify-content: center; align-items: flex-end; font: 400 min(20.6vw, calc(46svh - 5.5rem)) / 1 var(--font-heading); letter-spacing: -0.02em; color: var(--color-on-dark); translate: 0 calc(0.27em + var(--p, 0) * 30svh); }
+  .hero__gulls { left: 12%; top: 17svh; width: clamp(6rem, 13vw, 12rem); fill: none; stroke: var(--color-on-dark); stroke-width: 2.5; stroke-linecap: round; }
+  .hero__land { inset: auto 0 0; width: 100%; height: var(--land); max-width: none; object-fit: cover; object-position: 50% 0; }
+  .hero__shade { inset: auto 0 0; height: 46svh; background: linear-gradient(transparent, rgb(4 25 42 / 72%)); }
+  .hero__content { inset: auto 0 clamp(5rem, 11svh, 7.5rem); display: grid; gap: var(--space-4); color: var(--color-on-dark); }
+  .hero h1 { max-width: 24ch; font-size: clamp(1.5rem, 1.15rem + 1.2vw, 2.25rem); text-shadow: 0 1px 24px rgb(4 25 42 / 60%); }
+  .hero__cta { justify-self: start; }
+  .hero__bar { display: none; }
+
+  @media (max-width: 47.99rem) {
+    .hero { --horizon: calc(40svh + max(5.21vw, 3.43svh)); }
+    .hero__sun { left: 46%; width: 44vw; top: calc(var(--horizon) - 40vw); }
+    .hero__word { font-size: 21.4vw; translate: 0 calc(0.12em + var(--p, 0) * 30svh); }
+    .hero__gulls { top: 15svh; }
+  }
+  @media (min-width: 60rem) and (min-height: 42rem) {
+    .hero__bar { display: block; }
+    .hero__cta { display: none; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__sun { animation: sun-up 2200ms var(--ease-out) both; }
+    /* Les lettres sortent de la mer : la photo passe devant elles */
+    .hero__word span { animation: emerge 1500ms var(--ease-out) both; animation-delay: calc(150ms + var(--i) * 70ms); }
+    .hero h1 { animation: settle 1200ms var(--ease-out) both; }
+    .hero__gulls { animation: glide 26s linear infinite alternate; }
+    .hero__gulls path { animation: flap 1.9s ease-in-out infinite alternate; transform-origin: center; transform-box: fill-box; }
+    .hero__gulls path:nth-child(2) { animation-duration: 1.5s; }
+  }
+  @keyframes sun-up { from { transform: translateY(105%); } }
+  @keyframes emerge { from { transform: translateY(105%); } }
+  @keyframes settle { from { transform: translateY(1.5rem); } }
+  @keyframes glide { to { transform: translate(38vw, 5svh); } }
+  @keyframes flap { from { transform: scaleY(1.1); } to { transform: scaleY(0.45); } }
+</style>

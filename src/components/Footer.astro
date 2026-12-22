@@ -4,33 +4,35 @@ import { site } from '../data/site';
 import { link } from '../lib/paths';
 ---
 
-<footer class="footer">
+<footer class="footer" data-progress="through">
   <div class="container footer__inner">
-    <div>
-      <p class="footer__name">{site.name}</p>
-      <address>
-        {site.address.street}<br />
-        {site.address.postalCode} {site.address.city}<br />
-        <a href={site.phone.href}>{site.phone.display}</a>
-      </address>
-    </div>
+    <address>
+      <strong>{site.name}</strong>
+      {site.address.street}<br />
+      {site.address.postalCode} {site.address.city}
+    </address>
+    <p class="footer__phone"><a href={site.phone.href}>{site.phone.display}</a></p>
     <ul>
       {mainNav.map(({ label, href }) => <li><a href={link(href)}>{label}</a></li>)}
       <li><a href={link('/reserver')}>Réserver</a></li>
     </ul>
     <ul>
-      <li><a href={site.diveCenter.url} rel="noopener">{site.diveCenter.name}, le centre de plongée</a></li>
+      <li><a href={site.diveCenter.url} rel="noopener">{site.diveCenter.name}</a></li>
       {footerNav.map(({ label, href }) => <li><a href={link(href)}>{label}</a></li>)}
     </ul>
   </div>
+  <!-- Le mot de l'accueil a coulé jusqu'au fond -->
+  <div class="footer__word"></div>
 </footer>
 
 <style>
-  .footer { padding-block: var(--space-6); background: var(--color-garden); color: var(--color-on-garden-muted); }
-  .footer__inner { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
-  .footer__name { margin-bottom: var(--space-2); color: var(--color-on-garden); font: 650 var(--text-xl) / 1.1 var(--font-heading); }
+  .footer { position: relative; padding-top: var(--space-6); overflow: hidden; background: var(--color-abyss); color: var(--color-on-dark-muted); }
+  .footer__inner { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
   address { font-style: normal; }
+  address strong { display: block; margin-bottom: var(--space-2); color: var(--color-on-dark); font: 400 var(--text-xl) / 1.2 var(--font-heading); }
+  .footer__phone a { color: var(--color-sun); font: 400 var(--text-xl) / 1.2 var(--font-heading); text-decoration: none; white-space: nowrap; }
   ul { display: grid; align-content: start; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-  a { color: var(--color-on-garden); text-decoration-color: var(--color-mint); }
-  a:hover { color: var(--color-mint); }
+  a { color: var(--color-on-dark); text-decoration-color: var(--color-sea); }
+  .footer__word::before { content: 'Massilia' / ''; }
+  .footer__word { margin: var(--space-6) 0 0; text-align: center; font: 400 21.5vw / 0.8 var(--font-heading); letter-spacing: -0.02em; color: #0b2f4a; translate: 0 calc(8% + (1 - var(--p, 1)) * 40%); rotate: -2deg; user-select: none; }
 </style>

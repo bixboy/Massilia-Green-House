@@ -6,7 +6,7 @@ export const site = {
     'Cinq chambres et trois suites climatisées autour d’un jardin, à 300 m de la plage de la Pointe Rouge et aux portes des Calanques de Marseille.',
   phone: { display: '04 91 72 18 14', href: 'tel:+33491721814' },
   address: { street: '31 traverse Prat', postalCode: '13008', city: 'Marseille' },
-  stay: { checkIn: '16 h', checkInIso: '16:00', checkOut: '10 h', checkOutIso: '10:00' },
+  stay: { checkIn: '16 h', checkInIso: '16:00', checkOut: '10 h', checkOutIso: '10:00' },
   maps: {
     embedUrl: 'https://www.google.com/maps?q=31+traverse+Prat+13008+Marseille&output=embed',
     url: 'https://www.google.com/maps/search/?api=1&query=31+traverse+Prat+13008+Marseille',

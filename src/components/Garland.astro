@@ -1,0 +1,45 @@
+---
+/** Guirlande tendue d'un bord à l'autre de l'écran : ses ampoules s'allument une à une au défilement. */
+const BULBS = 15;
+const cable = (t: number) => ({ x: -20 + 1640 * t, y: 14 + 4 * 118 * t * (1 - t) });
+const bulbs = Array.from({ length: BULBS }, (_, index) => ({ index, ...cable((index + 0.6) / (BULBS + 0.2)) }));
+const bird = cable(0.7);
+---
+
+<svg class="garland" viewBox="0 0 1600 190" data-progress="through" data-live aria-hidden="true">
+  <path d="M-20 14 Q800 250 1620 14" />
+  {bulbs.map(({ x, y, index }) => (
+    <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`} style={`--i: ${index}`}>
+      <g class="swing">
+      <circle class="glow" cy="27" r="30" />
+      <path class="cap" d="M-5 1 L-5.500 12 H5.500 L5 1Z" />
+      <path class="bulb" d="M-5.500 12 C-15 20 -13 40 0 41 C13 40 15 20 5.500 12Z" />
+      </g>
+    </g>
+  ))}
+  <!-- Un moineau posé sur le câble -->
+  <g transform={`translate(${bird.x.toFixed(1)} ${bird.y.toFixed(1)})`}><g class="bird">
+    <path class="body" d="M-13 -11 L-31 -15 L-28 -7 L-14 -3 C-6 3 10 2 13 -9 C15 -15 14 -20 11 -23 L18 -25 L11 -29 C6 -34 -3 -32 -4 -24 C-5 -18 -9 -14 -13 -11Z" />
+    <path class="wing" d="M-13 -9 C-7 -16 2 -16 6 -12 C2 -5 -6 -4 -13 -9Z" /><circle class="eye" cx="5" cy="-26" r="1.800" />
+  </g></g>
+</svg>
+
+<style>
+  .garland { display: block; width: max(100%, 56rem); height: auto; margin-inline: calc(min(0px, 100vw - 56rem) / 2); overflow: visible; }
+  path { fill: none; stroke: var(--color-text); stroke-width: 2.3; stroke-linejoin: round; }
+  .cap { fill: var(--color-text); }
+  .bulb { fill: var(--color-sun); stroke-width: 2; }
+  .body, .eye { fill: var(--color-text); }
+  .wing { fill: var(--color-sun); stroke-width: 1.5; }
+  .eye { fill: var(--color-bg); }
+  .glow { fill: var(--color-surface); opacity: 0.5; }
+  @media (prefers-reduced-motion: no-preference) {
+    .swing { animation: swing 2.8s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.45s); }
+    .bird { animation: hop 5s ease-in-out infinite; }
+    :global(.js) g { --on: clamp(0, (var(--p, 0) - 0.2 - var(--i) * 0.022) * 14, 1); }
+    :global(.js) .bulb { fill: color-mix(in srgb, var(--color-sun) calc(var(--on) * 100%), var(--color-bg)); }
+    :global(.js) .glow { opacity: calc(var(--on) * 0.5); }
+  }
+  @keyframes swing { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+  @keyframes hop { 0%, 52%, 68%, 100% { transform: none; } 56% { transform: translate(3px, -11px) rotate(-6deg); } 60% { transform: translate(6px, 0); } 64% { transform: translate(3px, -9px) rotate(5deg); } 82%, 88% { transform: rotate(13deg); } }
+</style>

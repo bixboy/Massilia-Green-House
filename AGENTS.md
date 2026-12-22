@@ -19,6 +19,10 @@ Langue du site, du contenu et des commits : **français**.
 | Besoin | Fichier |
 | --- | --- |
 | Coordonnées client, horaires, mentions légales, SEO de base | `src/data/site.ts` (source unique) |
+| Scènes de l'accueil (ouverture, fresques, journée, plongée) | `src/components/{Hero,Skyline,Walls,Day,Dive}.astro` |
+| Animations au défilement (`data-reveal`, `data-progress`, `data-track`) | `src/lib/motion.ts` + bloc « Mouvement » de `global.css` |
+| Trait « à la plume » du dessin de Marseille | `src/lib/sketch.ts` (utilisé par `Skyline.astro`) |
+| Profondeurs des sites de plongée | `src/data/dive.ts` |
 | Types de chambres, prix, photos | `src/data/rooms.ts` |
 | Prix et horaires des repas | `src/data/meals.ts` |
 | Lien du moteur de réservation | `site.bookingUrl` dans `src/data/site.ts` |
@@ -40,7 +44,8 @@ Langue du site, du contenu et des commits : **français**.
 5. **SEO** : chaque page passe par `BaseLayout.astro` avec `title` + `description` uniques et un seul `<h1>`.
 6. **Liens internes via `link()`** de `src/lib/paths.ts` (le site peut être servi sous un sous-chemin).
 7. **Paiement** : aucune clé Stripe ni donnée bancaire dans ce dépôt ; le moteur de réservation s'en charge.
-8. **Changement minimal** : pas de refactoring voisin non demandé.
+8. **Mouvement** : noms de `@keyframes` uniques sur tout le site (Astro ne les isole pas) ; pas de bibliothèque d'animation ; tout doit rester lisible sans JavaScript et avec `prefers-reduced-motion`.
+9. **Changement minimal** : pas de refactoring voisin non demandé.
 
 ## Ne pas lire
 

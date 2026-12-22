@@ -1,0 +1,40 @@
+---
+/** Ouverture des pages intérieures : aplat de couleur, soleil qui se lève derrière la vague. */
+interface Props {
+  title: string;
+  tone?: 'sea' | 'garden' | 'tile';
+  /** Fond de la section suivante : la vague en prend la couleur */
+  next?: string;
+}
+import Wave from './Wave.astro';
+const { title, tone = 'sea', next = 'bg' } = Astro.props;
+---
+
+<section class="page-hero" style={`background: var(--color-${tone})`} data-progress="leave">
+  <div class="page-hero__sun" aria-hidden="true"></div>
+  <div class="container page-hero__inner">
+    <h1>{title}</h1>
+    <div class="page-hero__lead"><slot /></div>
+  </div>
+  <div class="page-hero__edge"><Wave color={next} /></div>
+</section>
+
+<style>
+  .page-hero { position: relative; display: grid; align-items: end; min-height: min(70svh, 44rem); overflow: hidden; color: var(--color-on-dark); }
+  .page-hero__inner { position: relative; z-index: 1; display: grid; gap: var(--space-4); padding-block: calc(var(--header-height) + var(--space-6)) clamp(7rem, 14vw, 12rem); }
+  .page-hero h1 { max-width: 12ch; }
+  .page-hero__lead { max-width: 44ch; color: var(--color-on-dark); font-size: var(--text-lg); line-height: 1.5; }
+  .page-hero__lead :global(a) { color: inherit; }
+  .page-hero__sun { position: absolute; right: 6vw; bottom: -12vw; width: clamp(14rem, 34vw, 34rem); aspect-ratio: 1; border-radius: 50%; background: var(--color-sun); translate: 0 calc(var(--p, 0) * 60%); }
+  .page-hero__edge { position: absolute; inset: auto 0 0; height: 0; }
+  @media (max-width: 48rem) {
+    .page-hero__sun { right: -5rem; bottom: -5rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .page-hero__sun { animation: sunrise 1500ms var(--ease-out) both; }
+    .page-hero h1, .page-hero__lead { animation: rise 1100ms var(--ease-out) both; }
+    .page-hero__lead { animation-delay: 120ms; }
+  }
+  @keyframes sunrise { from { transform: translateY(70%); } }
+  @keyframes rise { from { transform: translateY(2.5rem); } }
+</style>

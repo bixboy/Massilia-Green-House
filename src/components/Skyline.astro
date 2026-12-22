@@ -1,0 +1,328 @@
+---
+/**
+ * Marseille à la plume, de la Bonne Mère aux Calanques. Le dessin se découvre de gauche à droite au défilement.
+ * Plans, du fond vers l'avant : lointains (trait clair), colline et maisons hautes, quai et façades, bateaux.
+ * Une forme cache toujours ce qui est derrière elle ; ouvertures en encre pleine, lumières en jaune.
+ * `floor` : couleur de la section suivante, où la mer se prolonge.
+ */
+import { sketch, type Place } from '../lib/sketch';
+interface Props { floor?: string }
+const { floor = 'lagoon' } = Astro.props;
+
+const QUAY = 560;
+const WATER = 594;
+type Kind = 'far' | 'land' | 'shade' | 'wall' | 'roof' | 'ink' | 'fine' | 'gold' | 'rope';
+/** Mouvement en boucle d'une forme, autour du point x, y */
+interface Move { name: 'sway' | 'bend' | 'flutter' | 'tail' | 'cast' | 'drift' | 'light' | 'glow' | 'smoke'; x?: number; y?: number; delay?: number }
+const scene: { kind: Kind; d: string; move?: Move }[] = [];
+const draw = (kind: Kind, d: string, place?: Place, move?: Move) => scene.push({ kind, d: sketch(d, place), move });
+
+const times = (count: number) => Array.from({ length: count }, (_, index) => index);
+const spread = (from: number, width: number, count: number) => times(count).map((index) => from + (width * (index + 0.5)) / count);
+const box = (x: number, y: number, width: number, height: number) => `M${x} ${y} h${width} v${height} h${-width}z`;
+const arch = (x: number, foot: number, width: number, height: number) =>
+  `M${x - width / 2} ${foot} v${width / 2 - height} a${width / 2} ${width / 2} 0 0 1 ${width} 0 v${height - width / 2}z`;
+
+/* ---------- Lointains ---------- */
+draw('far', 'M1080 556 L1130 500 L1176 516 L1250 452 L1310 482 L1392 430 L1452 470 L1530 424 L1604 462 L1690 404 L1760 440 V556Z');
+draw('far', 'M1640 594 L1700 470 L1762 330 L1790 300 L1812 318 L1846 238 L1876 262 L1920 196 L2020 250 V594Z');
+draw('far', 'M786 150 c4 -22 34 -26 44 -10 c14 -18 46 -10 46 12 c18 -4 30 6 28 18 h-140 c-6 -12 6 -24 22 -20z', {}, { name: 'drift' });
+draw('far', 'M1396 210 c4 -18 28 -22 38 -8 c12 -16 40 -10 40 10 c16 -4 26 4 24 16 h-122 c-4 -10 6 -20 20 -18z', {}, { name: 'drift', delay: -14 });
+// Le château d'If sur son îlot
+draw('far', 'M868 556 C876 540 890 534 900 534 H972 C984 536 992 546 1000 556Z');
+for (const d of ['M926 534 V484 H946 V534Z', 'M902 534 V506 H966 V534Z', 'M892 534 V498 H910 V534Z', 'M958 534 V496 H976 V534Z']) draw('far', d);
+
+/* ---------- Colline de la Garde ---------- */
+draw('land', 'M-20 592 V462 C80 446 150 390 222 340 H438 C506 374 560 424 660 458 C720 478 780 500 812 560 V592Z');
+draw('wall', 'M388 340 C392 368 440 374 444 400 C448 426 436 444 448 500 H464 C454 444 466 426 460 398 C454 364 410 364 404 340Z');
+const tuft = 'M-9 0 C-8 -5 -6 -8 -4 -10 M-2 0 C-2 -7 0 -11 1 -14 M4 0 C5 -5 8 -8 10 -9';
+[[196, 402], [262, 382], [352, 388], [146, 434], [238, 430], [400, 424]].forEach(([x, y]) => draw('fine', tuft, { x, y }));
+
+const pine = (x: number, y: number, scale: number, flip = false) => {
+  draw('wall', 'M-3 0 C1 -20 -7 -34 -2 -56 H3 C0 -36 6 -20 4 0Z M1 -34 L15 -52', { x, y, scale, flip });
+  draw('land', 'M-40 -50 C-48 -62 -34 -76 -22 -71 C-18 -86 4 -90 11 -78 C24 -86 42 -74 36 -64 C46 -60 44 -50 34 -50 C12 -45 -20 -45 -40 -50Z', { x, y, scale, flip });
+  draw('fine', 'M-26 -58 q7 -7 14 -1 M-4 -66 q7 -7 14 -1 M10 -56 q7 -6 13 -1', { x, y, scale, flip });
+};
+const cypress = (x: number, y: number, scale: number) => {
+  draw('wall', 'M-2.500 0 V-14 H2.500 V0Z', { x, y, scale });
+  const move: Move = { name: 'bend', x, y, delay: -x / 90 };
+  draw('land', 'M0 -92 C10 -68 15 -40 11 -18 C7 -10 -7 -10 -11 -18 C-15 -40 -10 -68 0 -92Z', { x, y, scale }, move);
+  draw('fine', 'M-2 -66 C-5 -52 -5 -40 -4 -30 M4 -54 C6 -44 6 -34 5 -26', { x, y, scale }, move);
+};
+pine(142, 398, 0.95);
+pine(24, 458, 0.75, true);
+pine(476, 362, 0.72, true);
+
+/* ---------- Notre-Dame de la Garde (repère local : centre 233, pied 330) ---------- */
+const church: Place = { x: 330 - 233 * 1.15, y: 340 - 330 * 1.15, scale: 1.15 };
+draw('wall', 'M140 330 L150 294 H316 L326 330Z', church);
+draw('fine', 'M146 310 H320 M162 294 V310 M192 294 V310 M222 294 V310 M252 294 V310 M282 294 V310 M306 294 V310 M176 310 V330 M208 310 V330 M240 310 V330 M270 310 V330 M300 310 V330', church);
+draw('wall', `${box(144, 286, 178, 8)} ${box(166, 258, 138, 28)}`, church);
+draw('wall', `${box(208, 206, 56, 52)} M204 206 L214 194 H264 V206Z ${box(264, 196, 38, 62)}`, church);
+draw('fine', `${times(5).map((i) => `M208 ${214 + i * 9} H264`).join(' ')} ${times(6).map((i) => `M264 ${205 + i * 9} H302`).join(' ')}`, church);
+draw('wall', `${box(260, 189, 46, 7)} ${box(268, 173, 30, 16)} M266 173 C266 138 300 138 300 173Z ${box(280, 139, 6, 9)}`, church);
+draw('fine', 'M283 148 V172 M276 151 C272 158 271 166 271 173 M290 151 C294 158 295 166 295 173', church);
+draw('rope', 'M283 139 V124 M277.500 130 H288.500', church);
+draw('wall', `${box(172, 150, 36, 108)}`, church);
+draw('fine', times(11).map((i) => `M172 ${159 + i * 9} H208`).join(' '), church);
+draw('wall', `${box(168, 143, 44, 7)} ${box(176, 117, 28, 26)} ${box(173, 111, 34, 6)} ${box(183, 98, 14, 13)}`, church);
+draw('gold', 'M183 98 C181 88 182 80 186.500 76 C182 72 184 64 190 64 C196 64 198 72 193.500 76 L198 79 C202 76 206 80 203 84 C200 86 199 92 197 98Z', church);
+draw('ink', [
+  ...spread(166, 138, 6).map((x) => arch(x, 286, 10, 18)), ...spread(208, 56, 3).map((x) => arch(x, 250, 9, 28)),
+  arch(283, 250, 13, 36), arch(190, 250, 12, 26), arch(182, 194, 9, 28), arch(198, 194, 9, 28), arch(183, 143, 5.5, 18), arch(190, 143, 5.5, 18), arch(197, 143, 5.5, 18),
+  ...spread(268, 30, 4).map((x) => arch(x, 187, 4, 10)),
+].join(' '), church);
+
+/* ---------- Façades ---------- */
+interface House { x: number; width: number; height: number; roof: 'hip' | 'gable' | 'flat'; floors: number; cols: number; ground?: 'door' | 'arch' | 'bar' | 'none'; shutters?: boolean }
+const panes: string[] = [];
+function house({ x, width, height, roof, floors, cols, ground = 'door', shutters = true }: House): void {
+  const top = QUAY - height;
+  const middle = x + width / 2;
+  draw('wall', box(x, top, width, height));
+  if (roof === 'hip') {
+    draw('roof', `M${x - 3} ${top} L${x + 9} ${top - 17} H${x + width - 9} L${x + width + 3} ${top}Z`);
+    draw('fine', times(Math.floor(width / 9) - 1).map((i) => `M${x + 13 + i * 9} ${top - 16} L${x + 9 + i * 9.6} ${top - 1}`).join(' '));
+  } else if (roof === 'gable') {
+    draw('wall', `M${x} ${top} L${middle} ${top - 20} L${x + width} ${top}Z`);
+    draw('roof', `M${x - 4} ${top + 2} L${middle} ${top - 25} L${x + width + 4} ${top + 2} L${x + width} ${top + 7} L${middle} ${top - 17} L${x} ${top + 7}Z`);
+    draw('ink', `M${middle - 4} ${top - 2} a4 4 0 1 1 8 0 a4 4 0 1 1 -8 0`);
+  } else draw('roof', `${box(x - 2, top - 5, width + 4, 8)}`);
+
+  const openings: string[] = [];
+  const details: string[] = [];
+  const pitch = ground === 'none' ? 33 : Math.min(33, (height - 40) / floors);
+  for (const floor of times(floors)) for (const center of spread(x + 2, width - 4, cols)) {
+    const sill = top + 13 + floor * pitch;
+    openings.push(box(center - 4.5, sill, 9, 15));
+    if (ground !== 'none') panes.push(box(center - 4.5, sill, 9, 15));
+    if (shutters) details.push(box(center - 11, sill - 1, 6, 17), box(center + 5, sill - 1, 6, 17));
+    else details.push(`M${center - 8} ${sill + 17} h16`);
+  }
+  if (ground === 'door') openings.push(box(middle - 6, QUAY - 25, 12, 25));
+  if (ground === 'arch') openings.push(arch(middle, QUAY, 20, 30));
+  draw('fine', details.join(' '));
+  draw('ink', openings.join(' '));
+  if (ground === 'bar') {
+    draw('gold', box(x + 8, QUAY - 26, width - 16, 26));
+    draw('fine', spread(x + 8, width - 16, 3).slice(1).map((at) => `M${at - 10} ${QUAY - 26} v26`).join(' '));
+    draw('wall', `M${x + 4} ${QUAY - 38} H${x + width - 4} L${x + width + 2} ${QUAY - 22} H${x - 2}Z`);
+    draw('ink', times(4).map((i) => { const step = (width - 8) / 8; const at = x + 4 + i * step * 2 + step / 2; return `M${at} ${QUAY - 38} h${step} l1 16 h${-step - 1}z`; }).join(' '));
+  }
+}
+
+// Maisons hautes, à flanc de colline : seuls leurs étages dépassent des façades du quai
+[
+  { x: 490, width: 46, height: 186, roof: 'hip', cols: 2 }, { x: 552, width: 44, height: 176, roof: 'flat', cols: 1 },
+  { x: 642, width: 54, height: 198, roof: 'gable', cols: 2 }, { x: 766, width: 48, height: 178, roof: 'hip', cols: 2 },
+].forEach((item) => house({ ...item, floors: 1, ground: 'none', shutters: false } as House));
+cypress(614, 446, 0.85);
+cypress(722, 480, 0.8);
+
+const row: (Omit<House, 'x'> | number)[] = [
+  { width: 66, height: 92, roof: 'hip', floors: 1, cols: 2 }, { width: 56, height: 128, roof: 'flat', floors: 2, cols: 2, ground: 'arch' }, { width: 70, height: 84, roof: 'gable', floors: 1, cols: 2 },
+  50,
+  { width: 74, height: 96, roof: 'hip', floors: 1, cols: 2, ground: 'arch' }, { width: 54, height: 136, roof: 'gable', floors: 3, cols: 1 }, { width: 72, height: 90, roof: 'flat', floors: 1, cols: 2 },
+  54,
+  { width: 60, height: 122, roof: 'hip', floors: 2, cols: 2 }, { width: 92, height: 106, roof: 'flat', floors: 1, cols: 3, ground: 'bar' }, { width: 56, height: 142, roof: 'hip', floors: 3, cols: 2 },
+  { width: 70, height: 88, roof: 'gable', floors: 1, cols: 2 }, { width: 62, height: 116, roof: 'hip', floors: 2, cols: 2, ground: 'arch' },
+];
+let cursor = -16;
+const gaps: number[] = [];
+const starts: number[] = [];
+for (const item of row) {
+  if (typeof item === 'number') { gaps.push(cursor + item / 2); cursor += item; continue; }
+  starts.push(cursor);
+  house({ ...item, x: cursor });
+  cursor += item.width;
+}
+const end = cursor;
+
+// Quelques fenêtres s'éclairent avec le soir
+panes.forEach((pane, index) => index % 4 === 1 && draw('gold', pane, {}, { name: 'light', delay: -((index * 5) % 14) }));
+
+// Linge au soleil sur un toit plat, chat sur un autre
+const roofLine = starts[5]!;
+draw('rope', `M${roofLine + 8} ${QUAY - 95} v-26 M${roofLine + 64} ${QUAY - 95} v-26 M${roofLine + 8} ${QUAY - 119} q28 8 56 0`);
+for (const [index, cloth] of [`M${roofLine + 15} ${QUAY - 117} h11 v15 h-11z`, `M${roofLine + 31} ${QUAY - 115} l12 0 l3 5 l-4 2 v9 h-10 v-9 l-4 -2z`, `M${roofLine + 49} ${QUAY - 117} h9 v13 h-9z`].entries()) draw('wall', cloth, {}, { name: 'flutter', x: roofLine, y: QUAY - 117, delay: -index * 0.5 });
+const cat = { x: starts[7]! + 34, y: QUAY - 111 };
+draw('ink', 'M-10 -2 C-18 -2 -20 -10 -16 -15 C-17 -9 -14 -6 -10 -6Z', cat, { name: 'tail', x: cat.x - 10, y: cat.y - 3 });
+draw('ink', 'M-11 0 C-13 -9 -6 -13 1 -12 L2 -18 L5 -15 H8 L11 -18 V-11 C11 -8 9 -7 8 -6 V0Z', cat);
+
+for (const x of gaps) {
+  draw('wall', 'M-4 0 C-1 -18 -5 -30 -3 -42 H4 C2 -28 5 -16 5 0Z', { x, y: QUAY });
+  draw('land', 'M-20 -40 C-32 -48 -28 -64 -18 -66 C-18 -82 4 -88 11 -76 C24 -78 30 -62 22 -55 C28 -44 14 -36 6 -40 C-2 -34 -14 -34 -20 -40Z', { x, y: QUAY });
+  draw('fine', 'M-15 -52 q6 -7 12 -1 M-4 -66 q6 -7 12 -1 M5 -50 q6 -6 11 -1', { x, y: QUAY });
+}
+
+/* ---------- Quai, marches et pêcheur ---------- */
+draw('wall', `M-20 ${QUAY} H${end + 26} V${WATER + 8} H-20Z`);
+draw('fine', `M-20 ${QUAY + 7} H${end + 26} M-20 ${QUAY + 20} H${end + 26} ${times(26).map((i) => `M${i * 32 + 4} ${QUAY + 7} v13 M${i * 32 + 20} ${QUAY + 20} v14`).join(' ')}`);
+draw('ink', 'M-5 0 C-7 -9 -6 -18 1 -21 C-4 -25 -2 -33 4 -33 C10 -33 11 -25 7 -21 C10 -18 11 -14 11 -11 L20 -14 L21 -11 L10 -6 V-4 H17 C20 -4 20 0 20 3 V15 H25 V19 H15 V4 H-5Z M-4 -31 H13 L13 -29 H-4Z', { x: end + 10, y: QUAY });
+draw('rope', `M${end + 24} ${QUAY - 8} Q${end + 48} ${QUAY - 40} ${end + 74} ${QUAY - 44} V${WATER + 6}`, {}, { name: 'cast', x: end + 24, y: QUAY - 8 });
+
+/* ---------- La maison ---------- */
+draw('wall', `M1112 ${QUAY} H1486 V${WATER + 8} H1112Z`);
+draw('fine', `M1112 ${QUAY + 7} H1486 M1112 ${QUAY + 20} H1486 ${times(12).map((i) => `M${1124 + i * 32} ${QUAY + 7} v13 M${1140 + i * 32} ${QUAY + 20} v14`).join(' ')}`);
+draw('wall', box(1304, 346, 16, 28));
+for (const index of times(3)) draw('wall', `M${1306 + index * 2} 338 a6 5 0 1 1 12 0 a6 5 0 1 1 -12 0`, {}, { name: 'smoke', x: 1312, y: 338, delay: -index * 1.6 });
+draw('wall', `${box(1244, 392, 102, 80)}`);
+draw('roof', 'M1234 394 L1254 368 H1336 L1356 394Z');
+draw('fine', times(9).map((i) => `M${1259 + i * 9} 369 L${1249 + i * 11.500} 393`).join(' '));
+draw('wall', `${box(1214, 470, 162, 90)}`);
+draw('roof', 'M1200 472 L1224 444 H1366 L1390 472Z');
+draw('fine', times(16).map((i) => `M${1229 + i * 8.800} 445 L${1214 + i * 10.700} 471`).join(' '));
+draw('ink', spread(1244, 102, 2).map((x) => box(x - 6, 406, 12, 22)).join(' '));
+draw('fine', spread(1244, 102, 2).map((x) => `${box(x - 15, 405, 8, 24)} ${box(x + 7, 405, 8, 24)} M${x - 14} 413 h6 M${x - 14} 421 h6 M${x + 8} 413 h6 M${x + 8} 421 h6`).join(' '));
+draw('gold', spread(1214, 162, 3).map((x) => arch(x, QUAY, 32, 60)).join(' '));
+draw('fine', spread(1214, 162, 3).map((x) => `M${x} ${QUAY} v-60 M${x - 16} ${QUAY - 42} h32 M${x - 16} ${QUAY - 21} h32`).join(' '));
+
+const frond = 'M0 0 C16 -24 50 -26 68 4 L58 0 L54 6 L46 -3 L40 3 L33 -6 L26 0 L20 -5 L12 2 Z';
+const palm = (x: number, height: number) => {
+  draw('wall', `M-6 0 C-9 -40 -3 -80 -4 ${-height} H4 C4 -80 -1 -40 7 0Z`, { x, y: QUAY });
+  draw('fine', times(Math.floor(height / 11) - 1).map((i) => `M-6 ${-9 - i * 11} l10 -4`).join(' '), { x, y: QUAY });
+  for (const [angle, flip] of [[34, false], [34, true], [2, false], [2, true], [-32, false], [-32, true], [-66, false]] as const) {
+    const [cos, sin] = [Math.cos((angle * Math.PI) / 180), Math.sin((angle * Math.PI) / 180)];
+    const turned = frond.replace(/(-?\d+) (-?\d+)/g, (_, a, b) => `${(a * cos - b * sin).toFixed(1)} ${(a * sin + b * cos).toFixed(1)}`);
+    draw('land', turned, { x, y: QUAY - height, flip }, { name: 'sway', x, y: QUAY - height, delay: -x / 200 });
+  }
+};
+palm(1140, 138);
+palm(1448, 126);
+// Guirlandes, table dressée et agave en pot
+draw('rope', 'M1388 474 Q1420 506 1444 470 M1146 462 Q1172 500 1202 474');
+[[1402, 485], [1417, 489], [1432, 484], [1160, 477], [1174, 484], [1188, 481]].forEach(([x, y], index) => draw('gold', `M${x! - 4} ${y! + 4} a4 4.500 0 1 1 8 0 a4 4.500 0 1 1 -8 0`, {}, { name: 'glow', delay: -index * 0.7 }));
+draw('ink', 'M1398 532 h28 v3 h-12 v21 h5 v4 h-14 v-4 h5 v-21 h-12z M1390 520 h3 v22 h9 v18 h-3 v-15 h-6 v15 h-3z M1434 520 h-3 v22 h-9 v18 h3 v-15 h6 v15 h3z M1406 532 v-9 l2 -3 v-4 h3 v4 l2 3 v9z M1417 532 v-3 l-3 -6 h8 l-3 6 v3z');
+draw('land', [-64, -36, 0, 36, 64].map((angle) => { const r = (angle * Math.PI) / 180; const [a, b] = [Math.sin(r), -Math.cos(r)]; return `M${1178 - b * 3} ${540 + a * 3} L${1178 + a * 28} ${540 + b * 28} L${1178 + b * 3} ${540 - a * 3}Z`; }).join(' '));
+draw('wall', 'M1167 538 h22 l-4 22 h-14z');
+
+/* ---------- La plage ---------- */
+draw('land', `M1486 ${QUAY - 2} C1560 556 1640 570 1712 ${WATER + 4} V${WATER + 8} H1486Z`);
+const parasol = (x: number, y: number, scale: number) => {
+  draw('rope', 'M0 0 V-50', { x, y, scale });
+  draw('wall', 'M-35 -44 C-30 -84 30 -84 35 -44 Q29 -50 23 -44 Q17 -50 12 -44 Q6 -50 0 -44 Q-6 -50 -12 -44 Q-17 -50 -23 -44 Q-29 -50 -35 -44Z', { x, y, scale });
+  draw('ink', 'M0 -74 C-16 -68 -22 -56 -23 -44 Q-17 -50 -12 -44 C-12 -56 -8 -68 0 -74Z M0 -74 C16 -68 22 -56 23 -44 Q17 -50 12 -44 C12 -56 8 -68 0 -74Z', { x, y, scale });
+};
+parasol(1532, 568, 1);
+parasol(1622, 578, 0.88);
+draw('wall', 'M1554 570 l32 3 l6 -14 l4 1 l-7 18 l-35 -4z M1642 584 l26 5 l-4 5 l-26 -5z');
+draw('gold', 'M1590 583 a6 6 0 1 1 12 1 a6 6 0 1 1 -12 -1');
+
+/* ---------- Les Calanques ---------- */
+draw('land', `M1694 ${WATER + 8} L1706 540 L1728 518 L1742 452 L1766 428 L1786 340 L1812 306 L1826 322 L1858 214 L1888 262 L1908 250 L1934 344 L1962 366 L1986 336 L2020 352 V${WATER + 8}Z`);
+draw('shade', `M1742 452 L1766 428 L1776 500 L1764 ${WATER + 8} H1738 L1748 520Z M1812 306 L1826 322 L1836 420 L1822 500 L1834 ${WATER + 8} H1798 L1806 500 L1800 400Z M1858 214 L1888 262 L1880 340 L1898 430 L1886 520 L1894 ${WATER + 8} H1860 L1866 500 L1852 400 L1862 310Z M1908 250 L1934 344 L1962 366 L1952 450 L1968 ${WATER + 8} H1934 L1940 500 L1924 420Z`);
+pine(1728, 520, 0.62);
+pine(1968, 366, 0.72, true);
+draw('land', `M1672 ${WATER + 9} C1674 580 1690 572 1704 582 C1712 566 1738 568 1744 584 C1758 576 1776 584 1778 ${WATER + 9}Z M1860 ${WATER + 9} C1866 576 1890 574 1898 586 C1912 570 1940 576 1944 ${WATER + 9}Z`);
+
+/* ---------- Barques amarrées ---------- */
+const moored = [[150, 1], [398, 0.9], [676, 1.05]] as const;
+
+const gulls = [[665, 236, 1], [723, 204, 0.76], [1151, 300, 0.82], [1199, 276, 0.6]] as const;
+const ripple = 'M0 0 q6 -6 12 0 q6 -6 12 0 q6 -6 12 0';
+const ripples = [[40, 640], [250, 632], [530, 640], [800, 626], [884, 646], [1130, 632], [1430, 636], [1500, 616], [1720, 640], [1950, 630]];
+const boat = {
+  hull: 'M-62 -14 C-30 -4 30 -4 66 -20 C62 4 50 16 34 18 H-36 C-52 16 -60 2 -62 -14Z',
+  band: 'M-59 -4 C-30 6 30 6 62 -10 L59 -2 C30 13 -30 13 -56 4Z',
+};
+---
+
+<div class="skyline" data-skyline data-live data-progress="through" style={`--floor: var(--color-${floor})`}>
+  <svg viewBox="0 20 2000 650" role="img" aria-label="Marseille dessinée à la plume : Notre-Dame de la Garde sur sa colline, les façades et les barques du port, un pêcheur, un pointu devant le soleil couchant, la maison entre ses palmiers, la plage et les Calanques">
+    <defs>
+      <linearGradient id="skyline-edge"><stop offset="0.88" stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
+      <mask id="skyline-reveal" maskUnits="userSpaceOnUse" x="-20" y="0" width="2040" height="800"><rect class="reveal" x="-20" width="2300" height="800" fill="url(#skyline-edge)" /></mask>
+    </defs>
+    <circle class="sun" cx="1030" cy="556" r="96" />
+    <rect class="floor" x="-10" y="556" width="2020" height="200" />
+    <g class="scene">
+      {gulls.map(([x, y, scale], index) => <g class="glide" style={`animation-delay: ${index * -5}s`}><g transform={`translate(${x} ${y}) scale(${scale})`}><path class="rope flap" style={`animation-delay: ${index * -0.35}s`} d="M-25 0 Q-12 -15 0 0 Q12 -15 25 0" /></g></g>)}
+      {scene.map(({ kind, d, move }) => d && <path class:list={[kind, move?.name]} style={move && `transform-origin: ${move.x ?? 0}px ${move.y ?? 0}px; animation-delay: ${(move.delay ?? 0).toFixed(1)}s`} d={d} />)}
+    </g>
+    <path class="floor swell" d={`M-50 ${WATER} ${times(53).map(() => 'q10 -4 20 0 q10 4 20 0').join(' ')} V760 H-50Z`} />
+    <path class="ripple" d={ripples.map(([x, y]) => sketch(ripple, { x, y })).join(' ')} />
+    {moored.map(([x, scale], index) => (
+      <g class="bob" style={`animation-delay: ${index * -1.3}s`}>
+        <path class="wall" d={sketch(boat.hull, { x, y: 606, scale })} /><path class={index === 1 ? 'gold' : 'ink'} d={sketch(boat.band, { x, y: 606, scale })} />
+      </g>
+    ))}
+    <g class="sail"><g class="bob">
+      <path class="ink" d={sketch('M-6 0 C-7 -9 -5 -16 0 -18 C-4 -22 -2 -29 3 -29 C9 -29 10 -22 6 -18 C11 -15 11 -8 11 0Z M-5 -27 H11 L9 -30 H-2Z', { x: 964, y: 612 })} />
+      <path class="rope" d={sketch('M1000 606 V512')} /><path class="wall" d={sketch('M952 572 C982 534 1012 494 1046 454 C1055 500 1053 538 1043 572 C1014 580 980 580 952 572Z')} /><path class="fine" d={sketch('M990 527 C1010 532 1032 532 1051 527 M971 550 C996 557 1024 557 1048 550')} /><path class="rope" d={sketch('M945 580 L1053 445')} />
+      <path class="wall" d={sketch(boat.hull, { x: 1000, y: 610, scale: 1.1 })} /><path class="gold" d={sketch(boat.band, { x: 1000, y: 610, scale: 1.1 })} />
+    </g></g>
+  </svg>
+</div>
+
+<script>
+  // Une fois le dessin entièrement découvert, le masque ne sert plus et coûterait cher aux animations
+  for (const skyline of document.querySelectorAll<HTMLElement>('[data-skyline]')) {
+    skyline.addEventListener('scroll-progress', (event) => skyline.classList.toggle('is-drawn', (event as CustomEvent<number>).detail > 0.37));
+  }
+</script>
+
+<style>
+  .skyline {
+    --sky: var(--color-apricot);
+    --ink: var(--color-text);
+    --land: color-mix(in srgb, var(--color-apricot) 80%, var(--color-sun));
+    overflow: hidden; background: linear-gradient(var(--sky) 85%, var(--floor) 85%);
+  }
+  svg { display: block; width: max(100%, 92rem); height: auto; margin-bottom: -1px; }
+  path { stroke: var(--ink); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .far { fill: color-mix(in srgb, var(--color-apricot) 91%, var(--color-tile)); stroke: color-mix(in srgb, var(--ink) 45%, var(--color-apricot)); stroke-width: 1.6; }
+  .land { fill: var(--land); }
+  .shade { fill: color-mix(in srgb, var(--land) 84%, var(--color-tile)); stroke-width: 1.5; }
+  .wall { fill: var(--color-bg); }
+  .roof { fill: var(--color-apricot); }
+  .ink { fill: var(--ink); stroke-width: 1; }
+  .fine { fill: none; stroke-width: 1.1; }
+  .rope { fill: none; stroke-width: 1.9; }
+  .gold { fill: var(--color-sun); stroke-width: 1.8; }
+  .sun { fill: var(--color-sun); }
+  .floor { fill: var(--floor); stroke: none; }
+  .ripple { fill: none; stroke: var(--color-on-dark); stroke-width: 1.8; opacity: 0.55; }
+
+  .scene { mask: url('#skyline-reveal'); }
+  .is-drawn .scene { mask: none; }
+  .light { opacity: 0; }
+  .smoke { opacity: 0; stroke-width: 1.5; }
+
+  @media (max-width: 92rem) {
+    svg { translate: calc((100vw - 92rem) * clamp(0, (var(--p, 0.3) - 0.28) * 2.5, 1)); will-change: translate; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .reveal { transform: translateX(calc((clamp(0, (var(--p, 0) - 0.04) * 3.1, 1) - 1) * 2300px)); }
+    :global(.js) .sun { transform: translateY(calc((1 - clamp(0, (var(--p, 0) - 0.16) * 5, 1)) * 104px)); }
+    .bob { animation: bob 4.5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 90%; }
+    .sail { animation: sail 16s ease-in-out infinite alternate; }
+    .sway { animation: sway 3.4s ease-in-out infinite alternate; }
+    .bend { animation: bend 4.2s ease-in-out infinite alternate; }
+    .flutter { animation: flutter 1.5s ease-in-out infinite alternate; }
+    .tail { animation: tail 2.6s ease-in-out infinite alternate; }
+    .cast { animation: cast 3.8s ease-in-out infinite alternate; }
+    .drift { animation: drift 34s ease-in-out infinite alternate; }
+    .glide { animation: gull-glide 22s ease-in-out infinite alternate; }
+    .flap { animation: gull-flap 1.1s ease-in-out infinite alternate; }
+    .light { animation: light 14s linear infinite; }
+    .glow { animation: glow 2.4s ease-in-out infinite alternate; }
+    .smoke { animation: smoke 4.8s ease-out infinite; }
+    .swell { animation: sea-swell 6s linear infinite; }
+    .ripple { animation: ripple 3.2s ease-in-out infinite alternate; }
+  }
+  @keyframes sail { from { transform: translateX(-22px); } to { transform: translateX(26px); } }
+  @keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3.5deg); } }
+  @keyframes bend { from { transform: rotate(-1.5deg); } to { transform: rotate(2.5deg); } }
+  @keyframes flutter { from { transform: skewX(-7deg); } to { transform: skewX(9deg); } }
+  @keyframes tail { from { transform: rotate(-10deg); } to { transform: rotate(16deg); } }
+  @keyframes cast { from { transform: rotate(-1.5deg); } to { transform: rotate(2deg); } }
+  @keyframes drift { from { transform: translateX(-60px); } to { transform: translateX(70px); } }
+  @keyframes gull-glide { from { transform: translate(-70px, 12px); } to { transform: translate(90px, -16px); } }
+  @keyframes gull-flap { from { transform: scaleY(1.15); } to { transform: scaleY(0.35); } }
+  @keyframes light { 0%, 38% { opacity: 0; } 42%, 94% { opacity: 1; } 98%, 100% { opacity: 0; } }
+  @keyframes glow { from { fill: var(--color-bg); } to { fill: var(--color-sun); } }
+  @keyframes smoke { from { opacity: 0; transform: translate(0, 6px) scale(0.5); } 25% { opacity: 1; } to { opacity: 0; transform: translate(26px, -58px) scale(1.9); } }
+  @keyframes sea-swell { to { transform: translateX(40px); } }
+  @keyframes ripple { from { transform: translateX(-9px); } to { transform: translateX(9px); } }
+  @keyframes bob { from { transform: rotate(-1.3deg); } to { transform: rotate(1.3deg); } }
+</style>

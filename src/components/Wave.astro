@@ -1,0 +1,23 @@
+---
+/** Bord de vague animé, posé en haut d'une section : il prend la couleur de cette section. */
+interface Props { color: string }
+const { color } = Astro.props;
+// Deux périodes identiques : le décalage d'une période boucle sans raccord visible
+const swell = 'M0 40 C120 8 240 8 360 40 S600 72 720 40 S960 8 1080 40 S1320 72 1440 40 S1680 8 1800 40 S2040 72 2160 40 S2400 8 2520 40 S2760 72 2880 40 V101 H0Z';
+---
+
+<div class="wave" aria-hidden="true" style={`color: var(--color-${color})`}>
+  <svg viewBox="0 0 2880 100" preserveAspectRatio="none"><path d={swell} opacity="0.45" /></svg>
+  <svg viewBox="0 0 2880 100" preserveAspectRatio="none"><path d={swell} /></svg>
+</div>
+
+<style>
+  .wave { position: absolute; z-index: 2; inset: auto 0 100%; height: clamp(2.5rem, 6vw, 5.5rem); margin-bottom: -1px; overflow: hidden; pointer-events: none; }
+  svg { position: absolute; bottom: 0; left: 0; width: 200%; height: 100%; fill: currentColor; }
+  svg:last-child { height: 76%; }
+  @media (prefers-reduced-motion: no-preference) {
+    svg { animation: swell 16s linear infinite; }
+    svg:first-child { animation-duration: 11s; animation-direction: reverse; }
+  }
+  @keyframes swell { to { transform: translateX(-50%); } }
+</style>

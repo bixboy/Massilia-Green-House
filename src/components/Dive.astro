@@ -1,0 +1,94 @@
+---
+import { Image } from 'astro:assets';
+import wreck from '../assets/images/fond-epave.webp';
+import Wave from './Wave.astro';
+import { site } from '../data/site';
+import { diveSites, maxDepth } from '../data/dive';
+---
+
+<section class="dive" data-progress="pin" aria-labelledby="dive-title">
+  <Wave color="sea" />
+  <div class="dive__stage">
+    <p class="dive__tease" aria-hidden="true">Et sous la surface ?</p>
+    <div class="dive__port"><Image src={wreck} alt="Mât d’épave couvert de coraux et entouré de poissons" widths={[800, 1400, 2200]} sizes="max(100vw, 150vh)" /></div>
+    <span class="dive__ring" aria-hidden="true"></span>
+    <div class="dive__bubbles" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i style={`--n: ${i}`} />)}</div>
+    <div class="container dive__text">
+      <h2 id="dive-title">La plongée est à la même adresse</h2>
+      <p>{site.diveCenter.name} partage la maison : vous laissez vos palmes sécher au jardin et vous remontez dans votre chambre.</p>
+    </div>
+    <p class="dive__gauge" aria-hidden="true"><span data-depth>0</span> m</p>
+  </div>
+</section>
+
+<section class="depths" aria-labelledby="depths-title">
+  <div class="container depths__grid">
+    <div class="depths__intro" data-reveal>
+      <h2 id="depths-title">Jusqu’où <span class="nowrap">descendez-vous ?</span></h2>
+      <p>Du premier baptême aux épaves de la rade, voici à quelle profondeur le club vous emmène.</p>
+      <a class="btn" href={site.diveCenter.url} rel="noopener">Découvrir le club de plongée</a>
+    </div>
+    <ul class="depths__chart" data-reveal style={`--max: ${maxDepth}`}>
+      {diveSites.map(({ name, place, from, to }, index) => (
+        <li style={`--from: ${from}; --to: ${to}; --i: ${index}`}>
+          <span class="depths__bar"><b>{to} m</b></span>
+          <span class="depths__name">{name}<small>{place}</small></span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('.dive');
+  const depth = section?.querySelector('[data-depth]');
+  section?.addEventListener('scroll-progress', (event) => {
+    if (depth) depth.textContent = String(Math.round((event as CustomEvent<number>).detail * 34));
+  });
+</script>
+
+<style>
+  .dive { position: relative; height: 280svh; background: linear-gradient(var(--color-sea), var(--color-abyss)); color: var(--color-on-dark); }
+  .dive__stage { --open: clamp(0, var(--p, 0) * 1.7, 1); --size: calc(23svmin + var(--open) * 115vmax); position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  .dive__stage > * { position: absolute; }
+  .dive__tease { inset: 13svh 0 auto; text-align: center; font: 400 var(--text-3xl) / 1 var(--font-heading); opacity: calc(1 - var(--open) * 3); }
+  .dive__port { inset: 0; clip-path: circle(var(--size) at 50% 60%); }
+  .dive__port::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgb(4 25 42 / 88%)); opacity: clamp(0, (var(--p, 0) - 0.45) * 5, 1); }
+  .dive__port img { width: 100%; height: 100%; object-fit: cover; scale: calc(1.4 - var(--p, 0) * 0.4); translate: calc((1 - var(--open)) * 13%) calc((1 - var(--open)) * -4%); }
+  /* Cerclage du hublot */
+  .dive__ring { left: 50%; top: 60%; width: calc(var(--size) * 2); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; box-shadow: 0 0 0 1.4svmin var(--color-sun), inset 0 0 0 0.5svmin var(--color-abyss); }
+  .dive__text { inset: auto 0 9svh; display: grid; gap: var(--space-3); opacity: clamp(0, (var(--p, 0) - 0.58) * 6, 1); translate: 0 calc((1 - clamp(0, (var(--p, 0) - 0.58) * 4, 1)) * 4rem); }
+  .dive__text h2 { max-width: 13ch; font-size: var(--text-3xl); }
+  .dive__text p { max-width: 40ch; font-size: var(--text-lg); line-height: 1.5; }
+  .dive__gauge { right: var(--gutter); top: calc(var(--header-height) + 1.5rem); font: 400 var(--text-xl) / 1 var(--font-heading); font-variant-numeric: tabular-nums; opacity: clamp(0, (var(--open) - 0.45) * 4, 1); }
+  .dive__gauge span { font-size: clamp(2.25rem, 5vw, 4rem); }
+  .dive__bubbles { inset: 0; pointer-events: none; }
+  .dive__bubbles i { position: absolute; bottom: -4rem; left: calc(6% + var(--n) * 11%); width: calc(0.5rem + mod(var(--n) * 7, 5) * 0.32rem); aspect-ratio: 1; border: 1.5px solid rgb(255 255 255 / 65%); border-radius: 50%; }
+
+  .depths { padding-block: var(--space-7); background: var(--color-abyss); color: var(--color-on-dark); }
+  .depths__grid { display: grid; gap: var(--space-6); }
+  .depths__intro { display: grid; align-content: start; justify-items: start; gap: var(--space-4); }
+  .nowrap { white-space: nowrap; }
+  .depths__intro p { max-width: 36ch; color: var(--color-on-dark-muted); font-size: var(--text-lg); line-height: 1.5; }
+  .depths__chart { --h: clamp(18rem, 56svh, 32rem); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: clamp(0.5rem, 2vw, 1.75rem); margin: 0; padding: 0; border-top: 2px solid var(--color-sun); list-style: none; }
+  .depths__chart li { display: grid; grid-template-rows: var(--h) auto; gap: var(--space-3); }
+  .depths__bar { position: relative; }
+  .depths__bar::before { content: ''; position: absolute; inset: calc(var(--from) / var(--max) * 100%) 0 calc(100% - var(--to) / var(--max) * 100%); border-radius: 0 0 var(--radius-pill) var(--radius-pill); background: linear-gradient(#6db1ea, #0d5580); transform-origin: top; }
+  .depths__bar b { position: absolute; left: 0; right: 0; top: calc(var(--to) / var(--max) * 100% - 2.6rem); text-align: center; font: 400 clamp(0.95rem, 0.7rem + 0.8vw, 1.35rem) / 1 var(--font-heading); }
+  .depths__name { font-size: clamp(0.8rem, 0.7rem + 0.45vw, 1.0625rem); font-weight: 650; line-height: 1.25; text-align: center; }
+  .depths__name small { display: block; margin-top: var(--space-1); color: var(--color-on-dark-muted); font-size: 0.875em; font-weight: 400; }
+
+  @media (min-width: 60rem) { .depths__grid { grid-template-columns: 30rem 1fr; gap: clamp(3rem, 6vw, 7rem); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .dive__bubbles i { animation: bubble calc(7s + mod(var(--n) * 5, 7) * 1s) linear calc(var(--n) * -1.7s) infinite; }
+    :global(.js) .depths__bar::before { transform: scaleY(0); transition: transform 1500ms var(--ease-out); transition-delay: calc(200ms + var(--i) * 130ms); }
+    :global(.js) .is-in .depths__bar::before { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dive { height: auto; }
+    .dive__stage { --p: 1; }
+  }
+  :global(html:not(.js)) .dive { height: 100svh; }
+  :global(html:not(.js)) .dive__stage { --p: 1; }
+  @keyframes bubble { to { transform: translate(1.5rem, calc(-100svh - 6rem)); } }
+</style>

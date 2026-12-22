@@ -1,28 +1,41 @@
-/* Couleurs tirées du logo (jaune, vert d'eau, noir) et de la maison (jardin, parasols, fresques) */
+/*
+ * Affiche de la Riviera : bleus de la rade, abricot du couchant, vert d'eau et jaune du logo.
+ * Fonds clairs des sections : apricot, aqua, blush ; bg (calcaire) pour les pages utilitaires.
+ * Le site descend du ciel (accueil) jusqu'au fond (pied de page) : sky > sea > abyss.
+ */
 :root {
-  --color-bg: #ffffff;
-  --color-surface: #e9f5ee;
-  --color-text: #17241e;
-  --color-muted: #4c5f55;
-  --color-border: #cfe0d6;
-  --color-garden: #143d2f;
-  --color-on-garden: #ffffff;
-  --color-on-garden-muted: #c3dccf;
+  --color-bg: #fdf3e2;
+  --color-surface: #ffffff;
+  --color-text: #0a2233;
+  --color-muted: #465c6b;
+  --color-border: rgb(10 34 51 / 20%);
+  --color-sky-top: #1c5ba9;
+  --color-sky: #6db1ea;
+  --color-sea: #0d5580;
+  --color-abyss: #04192a;
+  --color-garden: #0f4436;
+  --color-tile: #a93a1f;
+  --color-on-dark: #ffffff;
+  --color-on-dark-muted: #c4dce8;
   --color-mint: #9fd3b6;
-  --color-sun: #dcb42f;
-  --color-accent: #a63d24;
-  --color-accent-hover: #872e19;
-  --color-on-accent: #ffffff;
+  --color-sun: #f5bd1f;
+  --color-sun-hover: #ffd050;
+  --color-accent: #0d5580;
+  --color-apricot: #ffdc9f;
+  --color-lagoon: #0c5c74;
+  --color-aqua: #c4e6de;
+  --color-blush: #fbd3c2;
+
 
   --font-sans: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-heading: 'Bricolage Grotesque Variable', var(--font-sans);
+  --font-heading: 'Chonburi', Georgia, serif;
 
-  --text-sm: 0.9375rem;
-  --text-base: 1.0625rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.625rem;
-  --text-2xl: clamp(1.9rem, 1.4rem + 2vw, 2.75rem);
-  --text-3xl: clamp(2.5rem, 1.6rem + 4vw, 4.75rem);
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: clamp(1.75rem, 1.35rem + 1.6vw, 2.75rem);
+  --text-3xl: clamp(2.25rem, 1.5rem + 3vw, 4.25rem);
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -30,12 +43,17 @@
   --space-4: 1.5rem;
   --space-5: 2.5rem;
   --space-6: 4rem;
-  --space-7: clamp(4rem, 2.5rem + 5vw, 7rem);
+  --space-7: clamp(5rem, 3rem + 7vw, 10rem);
 
-  --radius-sm: 4px;
-  --radius-md: 10px;
-  --shadow-panel: 0 18px 50px -20px rgb(20 61 47 / 45%);
-  --container-max: 76rem;
-  --gutter: clamp(1.125rem, 4vw, 2.5rem);
-  --header-height: 4.75rem;
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+  --shadow-photo: 0 30px 50px -30px rgb(4 25 42 / 65%);
+  --shadow-panel: 0 24px 60px -24px rgb(4 25 42 / 55%);
+  --container-max: 82rem;
+  --gutter: clamp(1.25rem, 4.5vw, 4rem);
+  --header-height: 5rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-swell: cubic-bezier(0.65, 0, 0.35, 1);
 }

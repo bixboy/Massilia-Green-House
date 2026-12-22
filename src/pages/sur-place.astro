@@ -1,77 +1,100 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Wave from '../components/Wave.astro';
 import garden from '../assets/images/jardin.webp';
 import dining from '../assets/images/salle-a-manger.webp';
 import plate from '../assets/images/assiette-terrasse.webp';
 import lounge from '../assets/images/salon-bibliotheque.webp';
+import fish from '../assets/images/fond-banc.webp';
 import { meals } from '../data/meals';
 import { site } from '../data/site';
 
 const spaces = [
-  { src: garden, alt: 'Jardin avec pelouse, palmiers et fauteuils', name: 'Le jardin', text: 'Pelouse, terrasses, jacuzzi, ping-pong et terrain de pétanque.' },
+  { src: garden, alt: 'Jardin avec pelouse, palmiers et fauteuils', name: 'Le jardin', text: 'Une pelouse, des terrasses, un jacuzzi, le ping-pong et le terrain de pétanque.' },
   { src: lounge, alt: 'Salon avec canapé rouge, bibliothèque et papier peint de coraux', name: 'Le salon', text: 'Une bibliothèque, des jeux de société et de quoi projeter un film.' },
   { src: dining, alt: 'Grande salle à manger avec longues tables en bois', name: 'La salle à manger', text: '100 m² pour partager les repas quand on ne mange pas en terrasse.' },
 ];
 ---
 
 <BaseLayout title="Repas, jardin et jacuzzi sur place" description="Petit déjeuner, formule midi, repas complet et panier à emporter. Jardin, terrasse, jacuzzi et salon à disposition, à la Pointe Rouge à Marseille.">
-  <div class="container page-head">
-    <h1>À table et au jardin</h1>
-    <p class="lead">Un menu unique, simple et généreux, servi en salle ou en terrasse. Les repas se réservent, au plus tard la veille.</p>
-  </div>
+  <PageHero title="À table et au jardin" tone="garden" next="apricot">
+    <p>Un menu unique, simple et généreux, servi en salle ou en terrasse. Les repas se réservent, au plus tard la veille.</p>
+  </PageHero>
 
-  <section class="container meals">
-    <table>
-      <caption>Prix par personne</caption>
-      <tbody>
-        {meals.map((meal) => (
-          <tr>
-            <th scope="row">{meal.name}<span>{meal.detail}</span></th>
-            <td>{meal.price} €</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-    <Image src={plate} alt="Assiette de figues, toasts et salade servie en terrasse" widths={[480, 900, 1500]} sizes="(min-width: 60rem) 32rem, 100vw" />
-  </section>
-
-  <section class="section">
-    <div class="container spaces">
-      {spaces.map(({ src, alt, name, text }) => (
-        <div>
-          <Image src={src} alt={alt} widths={[480, 800, 1200]} sizes="(min-width: 60rem) 24rem, 100vw" />
-          <h2>{name}</h2>
-          <p>{text}</p>
-        </div>
-      ))}
+  <section class="meals">
+    <div class="container meals__inner">
+      <table data-reveal>
+        <caption>Prix par personne</caption>
+        <tbody>
+          {meals.map((meal) => (
+            <tr>
+              <th scope="row">{meal.name}<span>{meal.detail}</span></th>
+              <td>{meal.price} €</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div class="meals__plate" data-reveal="curtain"><Image src={plate} alt="Assiette de figues, toasts et salade servie en terrasse" widths={[480, 900, 1500]} sizes="(min-width: 60rem) 40vw, 100vw" /></div>
     </div>
   </section>
 
-  <section class="section section--tint">
-    <div class="container"><div class="prose">
-      <h2 class="dive">Et si vous plongiez ?</h2>
-      <p>Le centre {site.diveCenter.name} est à la même adresse : baptêmes, explorations et formations au départ de la Pointe Rouge.</p>
-      <p><a href={site.diveCenter.url} rel="noopener">Voir le site de {site.diveCenter.name}</a></p>
-    </div></div>
+  <section class="spaces">
+    {spaces.map(({ src, alt, name, text }) => (
+      <div class="space" data-progress="through">
+        <div class="space__photo" data-reveal="curtain"><Image src={src} alt={alt} widths={[600, 1100, 1800]} sizes="(min-width: 60rem) 62vw, 100vw" /></div>
+        <div class="space__text" data-reveal>
+          <h2>{name}</h2>
+          <p>{text}</p>
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <section class="sea">
+    <Wave color="sea" />
+    <Image src={fish} alt="Banc de poissons argentés au-dessus d’un récif" widths={[800, 1400, 2200]} sizes="100vw" />
+    <div class="container sea__text" data-reveal>
+      <h2>Et si vous plongiez ?</h2>
+      <p>Le club {site.diveCenter.name} est à la même adresse : baptêmes, explorations et formations au départ de la Pointe Rouge.</p>
+      <a class="btn" href={site.diveCenter.url} rel="noopener">Découvrir le club de plongée</a>
+    </div>
   </section>
 </BaseLayout>
 
 <style>
-  .meals { display: grid; gap: var(--space-5); align-items: start; }
-  .meals img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-md); }
+  .meals { padding-block: var(--space-6) var(--space-7); background: var(--color-apricot); }
+  .meals__inner { display: grid; gap: var(--space-5); align-items: center; }
+  .meals__plate { overflow: hidden; border-radius: 50%; }
+  .meals__plate img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 60% 60%; }
   table { width: 100%; border-collapse: collapse; }
-  caption { padding-bottom: var(--space-2); text-align: left; color: var(--color-muted); font-size: var(--text-sm); }
+  caption { padding-bottom: var(--space-2); text-align: left; color: var(--color-muted); }
   tr { border-top: 1px solid var(--color-border); }
-  th { padding-block: var(--space-3); text-align: left; font: 650 var(--text-lg) / 1.3 var(--font-heading); }
-  th span { display: block; color: var(--color-muted); font: 400 var(--text-base) / 1.5 var(--font-sans); }
-  td { padding-left: var(--space-3); text-align: right; white-space: nowrap; font: 650 var(--text-xl) / 1 var(--font-heading); font-variant-numeric: tabular-nums; }
-  .spaces { display: grid; gap: var(--space-5) var(--space-4); }
-  .spaces img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-md); }
-  .spaces h2 { margin-block: var(--space-3) var(--space-2); font-size: var(--text-xl); }
-  .prose .dive { margin-top: 0; font-size: var(--text-2xl); }
+  th { padding-block: var(--space-4); text-align: left; font: 400 var(--text-xl) / 1.25 var(--font-heading); }
+  th span { display: block; margin-top: var(--space-1); color: var(--color-muted); font: 400 var(--text-base) / 1.5 var(--font-sans); }
+  td { padding-left: var(--space-3); text-align: right; white-space: nowrap; font: 400 var(--text-2xl) / 1 var(--font-heading); }
+
+  /* Photo et aplat de couleur bord à bord, une teinte par lieu */
+  .space { display: grid; background: var(--color-aqua); }
+  .space:nth-child(2) { background: var(--color-blush); }
+  .space:nth-child(3) { background: var(--color-apricot); }
+  .space__photo { overflow: hidden; }
+  .space__photo img { width: 100%; height: clamp(20rem, 46vw, 44rem); object-fit: cover; }
+  .space__text { display: grid; gap: var(--space-3); padding: var(--space-5) var(--gutter) var(--space-6); }
+  .space__text p { max-width: 34ch; font-size: var(--text-lg); line-height: 1.5; color: var(--color-muted); }
+
+  .sea { position: relative; display: grid; align-items: end; min-height: 95svh; background: var(--color-sea); color: var(--color-on-dark); }
+  .sea > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; mask-image: linear-gradient(transparent, #000 30%); }
+  .sea::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, var(--color-abyss)); }
+  .sea__text { position: relative; z-index: 1; display: grid; justify-items: start; gap: var(--space-4); padding-block: var(--space-7) var(--space-6); }
+  .sea__text h2 { font-size: var(--text-3xl); }
+  .sea__text p { max-width: 42ch; font-size: var(--text-lg); line-height: 1.5; }
+
   @media (min-width: 60rem) {
-    .meals { grid-template-columns: 1fr 32rem; gap: var(--space-6); }
-    .spaces { grid-template-columns: repeat(3, 1fr); }
+    .meals__inner { grid-template-columns: 1fr 1fr; gap: clamp(3rem, 8vw, 9rem); }
+    .space { grid-template-columns: 62vw 1fr; align-items: center; }
+    .space:nth-child(even) { grid-template-columns: 1fr 62vw; }
+    .space:nth-child(even) .space__photo { order: 2; }
   }
 </style>

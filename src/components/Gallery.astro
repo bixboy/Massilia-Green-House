@@ -18,7 +18,7 @@ const large = await Promise.all(
 <div class="gallery" data-gallery>
   {photos.map((photo, index) => (
     <a href={large[index]!.src} data-photo data-alt={photo.alt} aria-label={`Agrandir : ${photo.alt}`}>
-      <Image src={photo.src} alt={photo.alt} widths={[400, 800, 1300]} sizes={index === 0 ? '(min-width: 60rem) 46rem, 100vw' : '(min-width: 60rem) 15rem, 33vw'} />
+      <Image src={photo.src} alt={photo.alt} widths={[400, 800, 1300]} sizes={index === 0 ? '(min-width: 60rem) 55vw, 100vw' : '(min-width: 60rem) 15rem, 33vw'} />
     </a>
   ))}
 
@@ -73,18 +73,19 @@ const large = await Promise.all(
 
 <style>
   .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
-  .gallery a { display: block; border-radius: var(--radius-sm); cursor: zoom-in; }
-  .gallery a img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-sm); }
+  .gallery a { display: block; overflow: hidden; border-radius: var(--radius-sm); box-shadow: var(--shadow-photo); cursor: zoom-in; }
+  .gallery a img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; transition: scale 1200ms var(--ease-out); }
+  .gallery a:hover img { scale: 1.05; }
   .gallery a:first-child { grid-column: 1 / -1; }
-  .gallery a:first-child img { aspect-ratio: 16 / 10; border-radius: var(--radius-md); }
+  .gallery a:first-child img { aspect-ratio: 4 / 3; }
 
-  .viewer { width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: var(--space-3); border: 0; background: var(--color-garden); color: var(--color-on-garden); }
+  .viewer { width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: var(--space-3); border: 0; background: var(--color-abyss); color: var(--color-on-dark); }
   .viewer[open] { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); }
   .viewer figure { display: grid; justify-items: center; gap: var(--space-3); margin: 0; }
   .viewer figure img { max-height: calc(100dvh - 9rem); object-fit: contain; border-radius: var(--radius-sm); }
   .viewer figcaption { text-align: center; }
   .viewer__btn { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: inherit; cursor: pointer; }
-  .viewer__btn:hover { background: var(--color-on-garden); color: var(--color-garden); }
+  .viewer__btn:hover { background: var(--color-on-dark); color: var(--color-abyss); }
   .viewer__close { position: absolute; top: var(--space-3); right: var(--space-3); }
   @media (max-width: 40rem) {
     .viewer[open] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; }

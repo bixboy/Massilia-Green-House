@@ -1,11 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 import { link } from '../lib/paths';
 ---
 
 <BaseLayout title="Page introuvable" description="Cette page n’existe pas ou a changé d’adresse." noindex>
-  <div class="container page-head">
-    <h1>Cette page n’existe pas</h1>
-    <p class="lead">Elle a peut-être changé d’adresse. <a href={link('/')}>Revenir à l’accueil</a> ou <a href={link('/chambres')}>voir les chambres</a>.</p>
-  </div>
+  <PageHero title="Cette page a coulé">
+    <p>Elle a peut-être changé d’adresse. <a href={link('/')}>Revenir à l’accueil</a> ou <a href={link('/chambres')}>voir les chambres</a>.</p>
+  </PageHero>
 </BaseLayout>

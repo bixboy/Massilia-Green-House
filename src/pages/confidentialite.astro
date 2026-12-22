@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 import { site } from '../data/site';
 
 // TODO(client): compléter avec le moteur de réservation et Stripe une fois l'outil choisi
 ---
 
 <BaseLayout title="Confidentialité" description="Données personnelles et cookies sur le site Massilia Green House." noindex>
-  <div class="container page-head"><h1>Confidentialité</h1></div>
+  <PageHero title="Confidentialité" />
   <div class="container prose legal">
     <h2>Cookies</h2>
     <p>Ce site ne dépose aucun cookie et ne mesure pas votre navigation.</p>
@@ -19,4 +20,4 @@ import { site } from '../data/site';
   </div>
 </BaseLayout>
 
-<style>.legal { padding-bottom: var(--space-7); margin-inline: auto; max-width: var(--container-max); }</style>
+<style>.legal { padding-block: var(--space-4) var(--space-7); margin-inline: auto; max-width: var(--container-max); }</style>

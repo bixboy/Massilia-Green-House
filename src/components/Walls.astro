@@ -1,0 +1,80 @@
+---
+import { Image } from 'astro:assets';
+import almond from '../assets/images/chambre-amandier.webp';
+import village from '../assets/images/chambre-village.webp';
+import clay from '../assets/images/suite-terre-cuite.webp';
+import marble from '../assets/images/suite-marbre.webp';
+import coral from '../assets/images/salon-bibliotheque.webp';
+
+// `focus` cadre chaque photo sur sa fresque, `tint` reprend sa couleur dominante (assombrie pour le texte blanc)
+const walls = [
+  { src: almond, alt: 'Fresque d’amandier en fleurs sur fond bleu', name: 'L’amandier', note: 'Un printemps bleu au-dessus du lit.', focus: '74% 20%', tint: 'almond' },
+  { src: village, alt: 'Fresque de village provençal aux tons terracotta', name: 'Le village', note: 'Des toits, des palmiers, la lumière de cinq heures.', focus: '88% 30%', tint: 'village' },
+  { src: marble, alt: 'Fresque effet marbre bleu nuit et or', name: 'Le marbre', note: 'Une nuit d’orage traversée d’or.', focus: '80% 30%', tint: 'marble' },
+  { src: clay, alt: 'Formes peintes couleur terre cuite au-dessus des lits', name: 'La terre cuite', note: 'Des galets ocre, posés là comme sur une plage.', focus: '40% 20%', tint: 'clay' },
+  { src: coral, alt: 'Papier peint de coraux rouges et bleus dans le salon', name: 'Le corail', note: 'Celui-là est au salon, pour tout le monde.', focus: '12% 20%', tint: 'coral' },
+];
+---
+
+<section class="walls" data-track data-progress="pin" data-tint="almond" aria-labelledby="walls-title">
+  <div class="walls__stage">
+    <div class="walls__row" data-track-row>
+      <div class="walls__intro">
+        <h2 id="walls-title">Ici, chaque chambre a son mur</h2>
+        <p>Aucune ne ressemble à sa voisine. Choisissez celle qui vous ressemble.</p>
+      </div>
+      {walls.map(({ src, alt, name, note, focus, tint }) => (
+        <figure data-wall={tint}>
+          <div class="walls__frame"><Image src={src} alt={alt} widths={[600, 900, 1300, 2000]} quality={58} sizes="(min-width: 60rem) 70vw, 120vw" style={`object-position: ${focus}`} /></div>
+          <figcaption><strong>{name}</strong><span>{note}</span></figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  // La couleur du mur le plus proche du centre teinte toute la salle
+  for (const section of document.querySelectorAll<HTMLElement>('.walls')) {
+    const walls = [...section.querySelectorAll<HTMLElement>('[data-wall]')];
+    const tint = () => {
+      const middle = innerWidth * 0.55;
+      const nearest = walls.reduce((best, wall) => {
+        const { left, width } = wall.getBoundingClientRect();
+        const gap = Math.abs(left + width / 2 - middle);
+        return gap < best.gap ? { gap, wall } : best;
+      }, { gap: Infinity, wall: walls[0]! });
+      section.dataset.tint = nearest.wall.dataset.wall;
+    };
+    section.addEventListener('scroll-progress', tint);
+    section.querySelector('[data-track-row]')?.addEventListener('scroll', tint, { passive: true });
+  }
+</script>
+
+<style>
+  .walls { --tint: #0c5c74; position: relative; background: var(--tint); color: var(--color-on-dark); transition: background-color 900ms var(--ease-out); }
+  .walls[data-tint='village'] { --tint: #96361d; }
+  .walls[data-tint='marble'] { --tint: #2a2b45; }
+  .walls[data-tint='clay'] { --tint: #7a4526; }
+  .walls[data-tint='coral'] { --tint: #8c1438; }
+  .walls__stage { padding-block: var(--space-6); }
+  .walls__row { display: flex; gap: clamp(1rem, 3vw, 3.5rem); align-items: center; padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+  .walls__intro { flex: 0 0 min(80vw, 30rem); display: grid; gap: var(--space-4); scroll-snap-align: start; }
+  .walls__intro p { max-width: 28ch; font-size: var(--text-lg); line-height: 1.45; }
+  figure { flex: 0 0 min(78vw, 46rem); margin: 0; scroll-snap-align: start; }
+  .walls__frame { overflow: hidden; }
+  .walls__frame img { width: 100%; height: min(62svh, 34rem); object-fit: cover; }
+  figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin-top: var(--space-3); }
+  figcaption strong { font: 400 var(--text-xl) / 1.2 var(--font-heading); }
+
+  /* Sans défilement entraîné : titre fixe au-dessus, fresques à faire glisser */
+  .walls:not(.is-pinned) .walls__row { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; justify-content: start; align-items: start; row-gap: var(--space-5); }
+  .walls:not(.is-pinned) .walls__intro { position: sticky; left: 0; grid-column: 1 / span 5; width: calc(100vw - 2 * var(--gutter)); }
+  .walls:not(.is-pinned) figure { grid-row: 2; width: min(78vw, 46rem); }
+
+  .is-pinned .walls__stage { position: sticky; top: 0; display: grid; align-items: center; height: 100svh; padding-block: var(--header-height) var(--space-4); overflow: hidden; }
+  .is-pinned .walls__row { width: max-content; overflow: visible; transform: translate3d(calc(var(--p, 0) * var(--travel, 0px) * -1), 0, 0); will-change: transform; }
+  .is-pinned .walls__intro { flex-basis: 38vw; }
+  .is-pinned figure { flex-basis: 52vw; }
+  .is-pinned .walls__frame img { height: 66svh; scale: 1.16; translate: calc((var(--p, 0) - 0.5) * 9%) 0; }
+</style>

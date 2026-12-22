@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import breakfast from '../assets/images/petit-dejeuner.webp';
+import port from '../assets/images/port-pointe-rouge.webp';
+import plate from '../assets/images/assiette-terrasse.webp';
+import garden from '../assets/images/jardin.webp';
+import lounge from '../assets/images/salle-a-manger.webp';
+import Wave from './Wave.astro';
+import { link } from '../lib/paths';
+
+const moments = [
+  { time: '7 h', title: 'Le petit déjeuner', text: 'Café, œufs brouillés, croissants. La maison se réveille avant le mistral.', src: breakfast, alt: 'Petit déjeuner avec œufs brouillés, fromages, croissants et jus d’orange' },
+  { time: 'Matin', title: 'La mer', text: 'Le port et la plage sont en bas de la rue. Les Calanques commencent juste après.', src: port, alt: 'Pontons et bateaux du port de la Pointe Rouge au soleil' },
+  { time: '12 h 15', title: 'À table', text: 'Un menu unique, simple et généreux, servi en terrasse. Sinon, un panier à emporter.', src: plate, alt: 'Assiette de figues, toasts et salade servie en terrasse' },
+  { time: '16 h', title: 'Les clés, puis le jardin', text: 'Les chambres sont prêtes. Pétanque, jacuzzi, ou rien du tout sous le palmier.', src: garden, alt: 'Jardin avec pelouse, palmiers, laurier-rose et fauteuils' },
+  { time: '20 h', title: 'Le dîner', text: 'Tous ensemble, après l’apéritif bien sûr.', src: lounge, alt: 'Grande salle à manger avec longues tables en bois' },
+];
+---
+
+<section class="day" aria-labelledby="day-title">
+  <Wave color="garden" />
+  <div class="container day__grid">
+    <div class="day__visual" aria-hidden="true">
+      {moments.map(({ src }, index) => (
+        <Image src={src} alt="" widths={[700, 1100, 1600]} sizes="46vw" class:list={[{ 'is-on': index === 0 }]} data-moment={index} />
+      ))}
+    </div>
+    <div>
+      <h2 id="day-title">Une journée à la maison</h2>
+      <ol>
+        {moments.map(({ time, title, text, src, alt }, index) => (
+          <li data-step={index}>
+            <Image class="day__inline" src={src} alt={alt} widths={[480, 800, 1200]} sizes="100vw" />
+            <p class="day__time">{time}</p>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))}
+      </ol>
+      <a class="btn" href={link('/sur-place')}>Voir les repas et le jardin</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const images = [...document.querySelectorAll<HTMLElement>('[data-moment]')];
+  const steps = document.querySelectorAll<HTMLElement>('.day [data-step]');
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        const current = Number((target as HTMLElement).dataset.step);
+        images.forEach((image, index) => image.classList.toggle('is-on', index <= current));
+        steps.forEach((step, index) => step.classList.toggle('is-current', index === current));
+      }
+    },
+    { rootMargin: '-45% 0px -45% 0px' },
+  );
+  steps.forEach((step) => observer.observe(step));
+</script>
+
+<style>
+  .day { position: relative; padding-block: var(--space-6) var(--space-7); background: var(--color-garden); color: var(--color-on-dark); }
+  .day h2 { margin-bottom: var(--space-5); }
+  .day__visual { display: none; }
+  ol { display: grid; gap: var(--space-6); margin: 0 0 var(--space-6); padding: 0; list-style: none; }
+  li { display: grid; gap: var(--space-2); }
+  .day__inline { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: var(--space-2); border-radius: var(--radius-md); }
+  .day__time { font: 400 clamp(2.5rem, 1.8rem + 2.6vw, 4.25rem) / 0.95 var(--font-heading); letter-spacing: -0.02em; color: var(--color-mint); }
+  li > p:last-child { max-width: 38ch; font-size: var(--text-lg); line-height: 1.5; }
+
+  @media (min-width: 60rem) {
+    .day__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(3rem, 7vw, 8rem); }
+    .day__inline { display: none; }
+    .day__visual { position: sticky; top: calc(var(--header-height) + 1rem); display: block; height: calc(100svh - var(--header-height) - 3rem); overflow: hidden; border-radius: var(--radius-md); }
+    .day__visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(100% 0 0 0); transition: clip-path 1000ms var(--ease-swell); }
+    .day__visual img.is-on { clip-path: inset(0); }
+    ol { gap: 0; }
+    li { align-content: center; min-height: 58svh; }
+  }
+  @media (min-width: 60rem) and (prefers-reduced-motion: no-preference) {
+    :global(.js) li { opacity: 0.55; transition: opacity 500ms ease; }
+    :global(.js) li.is-current { opacity: 1; }
+  }
+</style>

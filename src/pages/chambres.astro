@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Gallery from '../components/Gallery.astro';
+import { roomEquipment, rooms } from '../data/rooms';
+import { site } from '../data/site';
+import { link } from '../lib/paths';
+---
+
+<BaseLayout title="Chambres et suites près des Calanques" description="Chambres pour deux à 130 € et suites pour quatre à 180 € la nuit, climatisées, avec salle de bain privative, à la Pointe Rouge à Marseille.">
+  <div class="container page-head">
+    <h1>Chambres et suites</h1>
+    <p class="lead">Arrivée à partir de {site.stay.checkIn}, départ avant {site.stay.checkOut}. Prix par chambre et par nuit, taxe de séjour incluse.</p>
+  </div>
+
+  {rooms.map((room) => (
+    <section class="room" id={room.id}>
+      <div class="container room__inner">
+        <div class="room__text">
+          <h2>{room.name}</h2>
+          <p class="room__price"><strong>{room.price} €</strong> la nuit</p>
+          <p>{room.summary}</p>
+          <ul>
+            <li>{room.area}</li>
+            {room.details.map((detail) => <li>{detail}</li>)}
+          </ul>
+          <a class="btn" href={`${link('/reserver')}?chambre=${room.id}`}>Réserver cette {room.id}</a>
+        </div>
+        <Gallery photos={room.photos} label={room.name} />
+      </div>
+    </section>
+  ))}
+
+  <section class="section section--tint">
+    <div class="container equip">
+      <h2>Dans toutes les chambres</h2>
+      <ul>{roomEquipment.map((item) => <li>{item}</li>)}</ul>
+      <p>Les animaux sont acceptés sur réservation : dites-le-nous avant votre arrivée.</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .room { padding-block: var(--space-5) var(--space-6); scroll-margin-top: var(--header-height); }
+  .room__inner { display: grid; gap: var(--space-4); }
+  .room__text { display: grid; align-content: start; justify-items: start; gap: var(--space-3); }
+  .room__price strong { font: 650 var(--text-2xl) / 1 var(--font-heading); }
+  .room__text ul { display: grid; width: 100%; margin: 0; padding: 0; list-style: none; }
+  .room__text li { padding-block: var(--space-2); border-top: 1px solid var(--color-border); }
+  .equip { display: grid; gap: var(--space-4); }
+  .equip ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-2) var(--space-5); margin: 0; padding: 0; list-style: none; }
+  .equip li { padding-block: var(--space-2); border-top: 2px solid var(--color-mint); font-weight: 550; }
+  @media (min-width: 60rem) {
+    .room__inner { grid-template-columns: 20rem 1fr; gap: var(--space-6); }
+  }
+</style>

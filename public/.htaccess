@@ -1,0 +1,45 @@
+# TODO(client): domaine à confirmer. Adapter la règle www en même temps que « site » dans astro.config.mjs
+# Configuration Apache pour l'hébergement web OVH (copiée telle quelle dans dist/ au build ;
+# ignorée par GitHub Pages). Chaque page est un dossier avec index.html (/chambres/), servi
+# nativement par Apache : aucune règle de réécriture d'adresse n'est nécessaire.
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Adresse officielle = www (doit correspondre à « site » dans astro.config.mjs) : la racine y
+  # redirige directement en HTTPS, en une seule redirection
+  RewriteCond %{HTTP_HOST} ^massiliagreenhouse\.fr$ [NC]
+  RewriteRule ^ https://www.massiliagreenhouse.fr%{REQUEST_URI} [R=301,L]
+
+  # HTTPS obligatoire (activer le certificat SSL gratuit dans l'espace client OVH au préalable)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Fichiers d'Astro dont le nom contient une empreinte : ils ne changent jamais, cache d'un an
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  # Pages : toujours revalidées, pour que les mises à jour soient visibles tout de suite
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+
+  # HSTS : le navigateur n'utilise plus que HTTPS pendant 1 an (ignoré en HTTP, sans danger).
+  # Pas d'includeSubDomains ni de preload : un futur sous-domaine sans certificat resterait joignable.
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript application/json application/xml image/svg+xml
+</IfModule>

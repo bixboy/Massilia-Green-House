@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ClickToLoad from '../components/ClickToLoad.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title="Accès et arrivée à la Pointe Rouge" description="Massilia Green House, 31 traverse Prat, 13008 Marseille : plan, bus 19 et 45, stationnement, horaires d’arrivée et de départ.">
+  <div class="container page-head">
+    <h1>Venir à la maison</h1>
+    <p class="lead">{site.address.street}, {site.address.postalCode} {site.address.city}. La plage de la Pointe Rouge est en bas de la rue.</p>
+  </div>
+  <div class="container access">
+    <dl>
+      <div><dt>Arrivée</dt><dd>À partir de {site.stay.checkIn}</dd></div>
+      <div><dt>Départ</dt><dd>Avant {site.stay.checkOut}</dd></div>
+      <div><dt>En bus</dt><dd>Lignes 19 et 45</dd></div>
+      <div><dt>En voiture</dt><dd>Stationnement gratuit à proximité</dd></div>
+      <div><dt>En avion</dt><dd>Aéroport Marseille Provence à 30 km</dd></div>
+      <div><dt>Transfert</dt><dd>Depuis la gare ou l’aéroport, sur demande</dd></div>
+      <div><dt>Téléphone</dt><dd><a href={site.phone.href}>{site.phone.display}</a></dd></div>
+    </dl>
+    <ClickToLoad
+      src={site.maps.embedUrl}
+      title="Carte : Massilia Green House à la Pointe Rouge"
+      label="Afficher la carte"
+      provider="Google"
+      fallbackUrl={site.maps.url}
+      fallbackLabel="Ouvrir dans Google Maps"
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .access { display: grid; gap: var(--space-5); padding-bottom: var(--space-7); }
+  dl { margin: 0; }
+  dl div { display: grid; grid-template-columns: 7rem 1fr; gap: var(--space-3); padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
+  dt { color: var(--color-muted); }
+  dd { margin: 0; font-weight: 600; }
+  @media (min-width: 60rem) { .access { grid-template-columns: 1fr 1.4fr; gap: var(--space-6); } }
+</style>

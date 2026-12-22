@@ -1,0 +1,77 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import garden from '../assets/images/jardin.webp';
+import dining from '../assets/images/salle-a-manger.webp';
+import plate from '../assets/images/assiette-terrasse.webp';
+import lounge from '../assets/images/salon-bibliotheque.webp';
+import { meals } from '../data/meals';
+import { site } from '../data/site';
+
+const spaces = [
+  { src: garden, alt: 'Jardin avec pelouse, palmiers et fauteuils', name: 'Le jardin', text: 'Pelouse, terrasses, jacuzzi, ping-pong et terrain de pétanque.' },
+  { src: lounge, alt: 'Salon avec canapé rouge, bibliothèque et papier peint de coraux', name: 'Le salon', text: 'Une bibliothèque, des jeux de société et de quoi projeter un film.' },
+  { src: dining, alt: 'Grande salle à manger avec longues tables en bois', name: 'La salle à manger', text: '100 m² pour partager les repas quand on ne mange pas en terrasse.' },
+];
+---
+
+<BaseLayout title="Repas, jardin et jacuzzi sur place" description="Petit déjeuner, formule midi, repas complet et panier à emporter. Jardin, terrasse, jacuzzi et salon à disposition, à la Pointe Rouge à Marseille.">
+  <div class="container page-head">
+    <h1>À table et au jardin</h1>
+    <p class="lead">Un menu unique, simple et généreux, servi en salle ou en terrasse. Les repas se réservent, au plus tard la veille.</p>
+  </div>
+
+  <section class="container meals">
+    <table>
+      <caption>Prix par personne</caption>
+      <tbody>
+        {meals.map((meal) => (
+          <tr>
+            <th scope="row">{meal.name}<span>{meal.detail}</span></th>
+            <td>{meal.price} €</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <Image src={plate} alt="Assiette de figues, toasts et salade servie en terrasse" widths={[480, 900, 1500]} sizes="(min-width: 60rem) 32rem, 100vw" />
+  </section>
+
+  <section class="section">
+    <div class="container spaces">
+      {spaces.map(({ src, alt, name, text }) => (
+        <div>
+          <Image src={src} alt={alt} widths={[480, 800, 1200]} sizes="(min-width: 60rem) 24rem, 100vw" />
+          <h2>{name}</h2>
+          <p>{text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="container"><div class="prose">
+      <h2 class="dive">Et si vous plongiez ?</h2>
+      <p>Le centre {site.diveCenter.name} est à la même adresse : baptêmes, explorations et formations au départ de la Pointe Rouge.</p>
+      <p><a href={site.diveCenter.url} rel="noopener">Voir le site de {site.diveCenter.name}</a></p>
+    </div></div>
+  </section>
+</BaseLayout>
+
+<style>
+  .meals { display: grid; gap: var(--space-5); align-items: start; }
+  .meals img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-md); }
+  table { width: 100%; border-collapse: collapse; }
+  caption { padding-bottom: var(--space-2); text-align: left; color: var(--color-muted); font-size: var(--text-sm); }
+  tr { border-top: 1px solid var(--color-border); }
+  th { padding-block: var(--space-3); text-align: left; font: 650 var(--text-lg) / 1.3 var(--font-heading); }
+  th span { display: block; color: var(--color-muted); font: 400 var(--text-base) / 1.5 var(--font-sans); }
+  td { padding-left: var(--space-3); text-align: right; white-space: nowrap; font: 650 var(--text-xl) / 1 var(--font-heading); font-variant-numeric: tabular-nums; }
+  .spaces { display: grid; gap: var(--space-5) var(--space-4); }
+  .spaces img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-md); }
+  .spaces h2 { margin-block: var(--space-3) var(--space-2); font-size: var(--text-xl); }
+  .prose .dive { margin-top: 0; font-size: var(--text-2xl); }
+  @media (min-width: 60rem) {
+    .meals { grid-template-columns: 1fr 32rem; gap: var(--space-6); }
+    .spaces { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

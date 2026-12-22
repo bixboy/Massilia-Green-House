@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+const { legal, address, phone } = site;
+---
+
+<BaseLayout title="Mentions légales" description="Éditeur et hébergeur du site Massilia Green House." noindex>
+  <div class="container page-head"><h1>Mentions légales</h1></div>
+  <div class="container prose legal">
+    <h2>Éditeur</h2>
+    <p>
+      {legal.company}, exploitant de {site.name}<br />
+      {address.street}, {address.postalCode} {address.city}<br />
+      Téléphone : <a href={phone.href}>{phone.display}</a><br />
+      SIRET : {legal.siret || 'à compléter'}<br />
+      Directrice de la publication : {legal.publisher}
+    </p>
+    <h2>Hébergeur</h2>
+    <p>{legal.host || 'À compléter avant la mise en ligne'}</p>
+  </div>
+</BaseLayout>
+
+<style>.legal { padding-bottom: var(--space-7); margin-inline: auto; max-width: var(--container-max); }</style>

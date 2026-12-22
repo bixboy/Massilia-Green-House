@@ -1,0 +1,31 @@
+---
+import { totalGuests, rooms } from '../data/rooms';
+import { link } from '../lib/paths';
+const max = Math.max(...rooms.map((room) => room.maxGuests));
+---
+
+<!-- Transmet dates et voyageurs à la page Réserver (paramètres d'URL, fonctionne sans JavaScript) -->
+<form class="bar" action={link('/reserver')} method="get" data-stay-dates aria-label="Choisir mes dates">
+  <div class="field"><label for="bar-from">Arrivée</label><input id="bar-from" type="date" name="arrivee" required /></div>
+  <div class="field"><label for="bar-to">Départ</label><input id="bar-to" type="date" name="depart" required /></div>
+  <div class="field">
+    <label for="bar-guests">Voyageurs</label>
+    <select id="bar-guests" name="voyageurs">
+      {Array.from({ length: max }, (_, i) => <option value={i + 1} selected={i === 1}>{i + 1}</option>)}
+    </select>
+  </div>
+  <button class="btn">Voir le prix</button>
+</form>
+<p class="note">Vous venez en groupe ? La maison accueille jusqu’à {totalGuests} personnes : appelez-nous.</p>
+
+<script>
+  import { bindStayDates } from '../lib/stay';
+  document.querySelectorAll<HTMLFormElement>('[data-stay-dates]').forEach(bindStayDates);
+</script>
+
+<style>
+  .bar { display: grid; gap: var(--space-3); align-items: end; padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-bg); box-shadow: var(--shadow-panel); }
+  .note { margin-top: var(--space-3); color: var(--color-muted); font-size: var(--text-sm); }
+  @media (min-width: 34rem) { .bar { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 60rem) { .bar { grid-template-columns: 1.2fr 1.2fr 0.8fr auto; } }
+</style>
